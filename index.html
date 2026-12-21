@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="preload" href="assets/fonts/struggle-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -32,6 +34,7 @@
         <small id="picked-no"></small>
         <h2 id="picked-name" tabindex="-1"></h2>
       </div>
+      <p class="vh" id="picked-live" role="status"></p>
       <div class="info" id="info" hidden>
         <p class="info__price" id="info-price"></p>
         <p id="info-desc"></p>
@@ -45,7 +48,7 @@
       </div>
 
       <div class="stage__bar">
-        <span>제품 <i id="count"></i></span>
+        <span id="bar-note"></span>
         <a href="shop.html">전체 보기</a>
       </div>
     </div>
@@ -59,7 +62,7 @@
     </section>
 
     <section class="story wrap">
-      <img class="reveal" src="assets/chopssal-01.jpg" alt="앞발을 살짝 들고 혀를 빼꼼 내민 하얀 강아지 찹쌀이" width="1200" height="1600" loading="lazy">
+      <img class="reveal" src="assets/chopssal-01.jpg" alt="앞발을 살짝 들고 혀를 빼꼼 내민 하얀 강아지 찹쌀이" width="900" height="1200" loading="lazy" decoding="async">
       <div class="story__text reveal">
         <p class="story__first">우리 집 강아지의 이름은 찹쌀이에요.</p>
         <p>찹쌀이와 살면서 필요한 것이 하나씩 늘었어요. 가방, 옷, 리드줄. 살 때마다 같은 고민을 했어요.</p>
@@ -92,13 +95,14 @@
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let active = -1;
 
-  $('count').textContent = two(PRODUCTS.length);
+  $('bar-note').innerHTML = SHOP_OPEN ? `제품 <i>${two(PRODUCTS.length)}</i>` : '예시 사진이에요. 제품은 준비하고 있어요.';
+  const BIG = p => photoUrl(p, 900, 1140);   // 눌러서 커졌을 때 쓰는 큰 사진
   row.classList.toggle('row--few', HOME.length <= 4);
   row.innerHTML = HOME.map((p, i) => `
     <button class="tile ${p.frames ? 'tile--cut' : ''}" type="button" data-i="${i}" aria-pressed="false" aria-label="${p.name} 크게 보기">
       ${p.frames
         ? p.frames.map((src, n) => `<img class="frame" src="${src}" alt="" ${n ? '' : 'data-on'}>`).join('')
-        : `<img src="${photoUrl(p, 900, 1140)}" alt="">`}
+        : `<img src="${photoUrl(p, 480, 608)}" alt="" width="480" height="608" decoding="async">`}
     </button>`).join('');
   const tiles = [...row.children];
 
@@ -145,12 +149,15 @@
     const on = i >= 0;
     row.classList.toggle('has-active', on);
     tiles.forEach((t, n) => t.setAttribute('aria-pressed', n === i));
-    ['intro', 'hint'].forEach(id => $(id).hidden = on);
+    $('intro').classList.toggle('vh', on);   // 제목(h1)은 숨기지 않고 화면에서만 안 보이게
+    $('hint').hidden = on;
     ['picked', 'info'].forEach(id => $(id).hidden = !on);
     $('info-said').textContent = '';
     if (!on) return;
 
     const p = HOME[i];
+    const img = tiles[i].querySelector('img:not(.frame)');
+    if (img && img.getAttribute('src') !== BIG(p)) img.src = BIG(p);
     $('picked-no').textContent = `${two(i + 1)} / ${two(HOME.length)}`;
     $('picked-name').textContent = p.name;
     $('info-price').textContent = priceText(p);
@@ -194,9 +201,14 @@
   });
   addEventListener('keydown', e => {
     if (active < 0) return;
+    // 첫 화면 안에 초점이 있을 때만 받아요 (아래쪽 링크에서 화살표를 눌러도 제품이 바뀌지 않게)
+    if (e.target !== document.body && !e.target.closest('.stage')) return;
     if (e.key === 'Escape') $('info-close').click();
-    if (e.key === 'ArrowRight') pick((active + 1) % HOME.length);
-    if (e.key === 'ArrowLeft') pick((active - 1 + HOME.length) % HOME.length);
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    pick((active + step + HOME.length) % HOME.length);
+    // 화살표로 넘기면 초점이 그대로라서, 바뀐 제품을 따로 읽어 줘요
+    $('picked-live').textContent = `${HOME[active].name}, ${priceText(HOME[active])}. ${HOME[active].desc}`;
   });
 
   // 화면에 들어오면 떠오르기

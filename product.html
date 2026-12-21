@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="preload" href="assets/fonts/struggle-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -35,17 +37,17 @@
 
   if (!p) {
     main.innerHTML = `<div class="wrap empty"><svg role="img" aria-label="찹쌀이 얼굴 그림"><use href="#symbol"/></svg>
-      <p>찾는 제품이 없어요. 주소가 바뀌었을 수 있어요.</p><a class="btn" href="shop.html">제품 보러 가기</a></div>`;
+      <h1 class="empty__title">찾는 제품이 없어요</h1><p>주소가 바뀌었을 수 있어요.</p><a class="btn" href="shop.html">제품 보러 가기</a></div>`;
   } else {
     document.title = `${p.name} · CHOPSSAL`;
     const no = PRODUCTS.indexOf(p);
 
     main.innerHTML = `
       <div class="wrap pd">
-        <div class="pd__img"><img ${p.frames ? 'class="cut" ' : ''}src="${photoUrl(p, 900, 1140)}" alt="${p.name} 예시 사진"></div>
+        <div class="pd__img"><img ${p.frames ? 'class="cut" ' : ''}src="${photoUrl(p, 900, 1140)}" alt="${p.name} 예시 사진" width="900" height="1140"></div>
 
         <div class="pd__info">
-          <p class="pd__no"><a href="shop.html?cat=${p.cat}">${catName(p.cat)}</a> · ${two(no + 1)} / ${two(PRODUCTS.length)}</p>
+          <p class="pd__no"><a href="shop.html?cat=${p.cat}">${catName(p.cat)}</a>${SHOP_OPEN ? ` · ${two(no + 1)} / ${two(PRODUCTS.length)}` : ''}</p>
           <h1 class="display">${p.name}</h1>
           <p class="pd__price">${priceText(p)}</p>
           <p>${p.desc}</p>
@@ -59,17 +61,19 @@
             </div>
           </div>`}
 
-          <div class="pd__actions">
-            ${p.soldout || !SHOP_OPEN
-              ? `<button class="btn" disabled>아직 준비하고 있어요</button>`
-              : `<button class="btn" id="add">장바구니에 담기</button>
-                 <button class="btn btn--plain" id="buy">바로 구매</button>`}
-          </div>
-          <p class="said" id="said" role="status"></p>
-
-          <div class="more-info">
-            ${DETAILS.map(([k, v]) => `<details><summary>${k}</summary><p>${v}</p></details>`).join('')}
-          </div>
+          ${!SHOP_OPEN
+            ? `<p class="eg">${EXAMPLE_NOTE} 새 제품 소식은 인스타그램에서 먼저 전해요.</p>
+               <div class="pd__actions">${followButton()}</div>`
+            : `<div class="pd__actions">
+                ${p.soldout
+                  ? `<button class="btn" disabled>아직 준비하고 있어요</button>`
+                  : `<button class="btn" id="add">장바구니에 담기</button>
+                     <button class="btn btn--plain" id="buy">바로 구매</button>`}
+               </div>
+               <p class="said" id="said" role="status"></p>
+               <div class="more-info">
+                 ${DETAILS.map(([k, v]) => `<details><summary>${k}</summary><p>${v}</p></details>`).join('')}
+               </div>`}
 
           <p class="note">우리 집 강아지의 이름은 찹쌀이에요. 좋은 품질과 부담 없는 가격을 함께 갖춘 강아지 용품을 찾기 어려워서, 찹쌀이와 매일 쓰고 싶은 것을 직접 만들기 시작했어요. 찹쌀이에게 줄 수 있는 것만 만들어요.</p>
         </div>
@@ -77,7 +81,7 @@
 
       <nav class="strip" aria-label="다른 제품">
         ${PRODUCTS.map(q => `<a href="product.html?id=${q.id}" ${q.id === p.id ? 'aria-current="page"' : ''} aria-label="${q.name}">
-          <img ${q.frames ? 'class="cut" ' : ''}src="${photoUrl(q, 900, 1140)}" alt=""></a>`).join('')}
+          <img ${q.frames ? 'class="cut" ' : ''}src="${photoUrl(q, 200, 254)}" alt="" width="200" height="254" loading="lazy" decoding="async"></a>`).join('')}
       </nav>`;
 
     let qty = 1;

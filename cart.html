@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="preload" href="assets/fonts/struggle-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -28,7 +30,7 @@
   function draw() {
     if (!SHOP_OPEN) {
       box.innerHTML = `<div class="empty"><svg role="img" aria-label="찹쌀이 얼굴 그림"><use href="#symbol"/></svg>
-        <p>아직 준비하고 있어요. 소식은 인스타그램에서 먼저 전해요.</p><a class="btn" href="index.html">처음으로</a></div>`;
+        <p>아직 준비하고 있어요. 소식은 인스타그램에서 먼저 전해요.</p>${followButton()}<a class="textlink" href="index.html">처음으로</a></div>`;
       return;
     }
     const items = Object.entries(Cart.read()).map(([id, qty]) => ({ p: findProduct(id), qty })).filter(i => i.p);
@@ -41,7 +43,7 @@
     box.innerHTML = `<div class="cartpage">
       <ul class="rows">${items.map(({ p, qty }) => `
         <li class="rowi" data-id="${p.id}">
-          <a class="rowi__img" href="product.html?id=${p.id}" tabindex="-1" aria-hidden="true">${productImage(p, 240, 240)}</a>
+          <a class="rowi__img" href="product.html?id=${p.id}" tabindex="-1" aria-hidden="true">${productImage(p, 240, 240, { alt: '' })}</a>
           <a class="rowi__name" href="product.html?id=${p.id}">${p.name}<i>${catName(p.cat)}</i></a>
           <span class="rowi__price">${won(p.price * qty)}</span>
           <div class="qty" role="group" aria-label="${p.name} 수량">

@@ -41,7 +41,7 @@ ${SYMBOL_SPRITE}
 <header class="menu">
   <a class="wordmark" href="index.html" aria-label="CHOPSSAL 홈">CHOPSSAL</a>
   <nav class="menu__links" aria-label="주요 메뉴">
-    <a href="shop.html">제품 <i>${two(PRODUCTS.length)}</i></a>
+    <a href="shop.html">제품${SHOP_OPEN ? ` <i>${two(PRODUCTS.length)}</i>` : ''}</a>
     <a href="index.html#story">이야기</a>
     ${SHOP_OPEN ? '<a class="menu__cart" href="cart.html">장바구니 <i data-cart-count>00</i></a>' : ''}
   </nav>
@@ -59,7 +59,7 @@ document.body.insertAdjacentHTML('beforeend', `
       <li><a href="https://www.instagram.com/hello.chopssal" target="_blank" rel="noopener">인스타그램</a></li>
       <li><a href="https://www.threads.net/@hello.chopssal" target="_blank" rel="noopener">스레드</a></li>
     </ul>
-    <p class="foot__note">${SHOP_OPEN ? '' : '제품은 아직 준비하고 있어요. 지금 보이는 제품 사진은 화면을 잡기 위한 예시 사진(Unsplash)이고, 찹쌀 제품이 아니에요.'}</p>
+    <p class="foot__note">${SHOP_OPEN ? '' : '제품은 아직 준비하고 있어요. 지금 보이는 제품 사진은 화면을 잡기 위한 예시 사진(Unsplash)이고, 찹쌀 제품이 아니에요. 이름도 예시예요.'}</p>
   </div>
 </footer>`);
 

@@ -57,17 +57,24 @@ if (typeof LOCAL_PREVIEW !== 'undefined') {
 function photoUrl(p, w, h) {
   return p.image || (p.frames && p.frames[0]) || `https://images.unsplash.com/${p.photo}?auto=format&fit=crop&w=${w}&h=${h}&q=75`;
 }
-function productImage(p, w = 800, h = 800) {
-  return `<img ${p.frames ? 'class="cut" ' : ''}src="${photoUrl(p, w, h)}" alt="${p.name} 예시 사진">`;
+/* alt 는 옆에 이름이 같이 있으면 비워요(이름을 두 번 읽지 않게). lazy 는 화면 아래쪽 사진에 */
+function productImage(p, w = 800, h = 800, { alt = `${p.name} 예시 사진`, lazy = false } = {}) {
+  return `<img ${p.frames ? 'class="cut" ' : ''}src="${photoUrl(p, w, h)}" alt="${alt}" width="${w}" height="${h}" decoding="async"${lazy ? ' loading="lazy"' : ''}>`;
 }
+
+/* 판매를 열기 전에 보여 주는 안내와 소식 받는 곳 */
+const INSTAGRAM = 'https://www.instagram.com/hello.chopssal';
+const EXAMPLE_NOTE = '지금 보이는 사진은 예시 사진이에요. 찹쌀 제품은 아직 준비하고 있어요.';
+const followButton = (label = '인스타그램에서 소식 받기') =>
+  `<a class="btn" href="${INSTAGRAM}" target="_blank" rel="noopener">${label}</a>`;
 const won = n => n.toLocaleString('ko-KR') + '원';
 const priceText = p => !SHOP_OPEN ? '준비 중' : p.soldout ? '곧 만나요' : won(p.price);
 const findProduct = id => PRODUCTS.find(p => p.id === id);
 const catName = id => CATEGORIES.find(c => c.id === id).name;
 
-function productCard(p) {
+function productCard(p, i = 0) {
   return `<a class="card" href="product.html?id=${p.id}">
-    <span class="card__img">${productImage(p, 800, 1000)}${p.tag && (SHOP_OPEN || !p.soldout) ? `<span class="tag card__tag">${p.tag}</span>` : ''}</span>
+    <span class="card__img">${productImage(p, 520, 650, { alt: '', lazy: i >= 4 })}${p.tag && SHOP_OPEN ? `<span class="tag card__tag">${p.tag}</span>` : ''}</span>
     <span class="card__name">${p.name}</span>
     <span class="card__price">${priceText(p)}</span>
   </a>`;

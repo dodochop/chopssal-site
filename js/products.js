@@ -74,7 +74,7 @@ const catName = id => CATEGORIES.find(c => c.id === id).name;
 
 function productCard(p, i = 0) {
   return `<a class="card" href="product.html?id=${p.id}">
-    <span class="card__img">${productImage(p, 520, 650, { alt: '', lazy: i >= 4 })}${p.tag && SHOP_OPEN ? `<span class="tag card__tag">${p.tag}</span>` : ''}</span>
+    <span class="card__img">${productImage(p, 640, 800, { alt: '', lazy: i >= 4 })}${p.tag && SHOP_OPEN ? `<span class="tag card__tag">${p.tag}</span>` : ''}</span>
     <span class="card__name">${p.name}</span>
     <span class="card__price">${priceText(p)}</span>
   </a>`;

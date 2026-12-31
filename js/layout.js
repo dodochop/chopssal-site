@@ -1,4 +1,4 @@
-/* 모든 화면이 같이 쓰는 것: 심볼, 알림 띠, 메뉴, 바닥, 장바구니 */
+/* 모든 화면이 같이 쓰는 것: 심볼, 상단 한 줄, 바닥, 장바구니 */
 
 const SYMBOL_SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="symbol" viewBox="70 70 553 490">
@@ -30,41 +30,74 @@ function updateCartCount() {
   const n = Cart.count();
   document.querySelectorAll('[data-cart-count]').forEach(el => {
     el.textContent = two(n);
+    el.hidden = !n;
     el.closest('a').setAttribute('aria-label', `장바구니, 담긴 상품 ${n}개`);
   });
 }
 
 const two = n => String(n).padStart(2, '0');
 
+/* 상단 아이콘: 24px 칸에 같은 굵기의 둥근 선으로 그려요 */
+const icon = d => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  menu: icon('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  close: icon('<path d="M6 6l12 12M18 6L6 18"/>'),
+  user: icon('<circle cx="12" cy="8" r="4"/><path d="M4 20c1.2-3.6 4.2-5.5 8-5.5s6.800 1.900 8 5.500"/>'),
+  bag: icon('<path d="M5.500 8.500h13l1 11.500h-15z"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/>'),
+};
+
 document.body.insertAdjacentHTML('afterbegin', `
 ${SYMBOL_SPRITE}
-<header class="menu">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top">
+  <button class="icon" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="메뉴 열기">${ICON.menu}</button>
   <a class="wordmark" href="index.html" aria-label="CHOPSSAL 홈">CHOPSSAL</a>
-  <nav class="menu__links" aria-label="주요 메뉴">
-    <a href="shop.html">제품${SHOP_OPEN ? ` <i>${two(PRODUCTS.length)}</i>` : ''}</a>
-    <a href="index.html#story">이야기</a>
-    ${SHOP_OPEN ? '<a class="menu__cart" href="cart.html">장바구니 <i data-cart-count>00</i></a>' : ''}
+  <nav class="top__my" aria-label="내 메뉴">
+    <a class="icon" href="account.html" aria-label="로그인">${ICON.user}</a>
+    <a class="icon" href="cart.html" aria-label="장바구니">${ICON.bag}${SHOP_OPEN ? '<i data-cart-count>00</i>' : ''}</a>
+  </nav>
+  <nav class="drawer" id="menu" aria-label="주요 메뉴" hidden>
+    <div class="wrap">
+      <a href="shop.html">제품</a>
+      <a href="index.html#story">이야기</a>
+    </div>
   </nav>
 </header>`);
 
 document.body.insertAdjacentHTML('beforeend', `
 <footer class="foot">
   <div class="wrap foot__in">
-    <div>
-      <a class="wordmark" href="index.html" aria-label="CHOPSSAL 홈">CHOPSSAL</a>
-      <p>너와 나란히, 포근한 매일</p>
-    </div>
+    <p>너와 나란히, 포근한 매일</p>
     <ul>
       <li><a href="mailto:hello.chopssal@gmail.com">hello.chopssal@gmail.com</a></li>
-      <li><a href="https://www.instagram.com/hello.chopssal" target="_blank" rel="noopener">인스타그램</a></li>
+      <li><a href="${INSTAGRAM}" target="_blank" rel="noopener">인스타그램</a></li>
       <li><a href="https://www.threads.net/@hello.chopssal" target="_blank" rel="noopener">스레드</a></li>
     </ul>
-    <p class="foot__note">${SHOP_OPEN ? '' : '제품은 아직 준비하고 있어요. 지금 보이는 제품 사진은 화면을 잡기 위한 예시 사진(Unsplash)이고, 찹쌀 제품이 아니에요. 이름도 예시예요.'}</p>
+    ${SHOP_OPEN ? '' : '<p class="foot__note">제품은 아직 준비하고 있어요. 지금 보이는 제품 사진은 화면을 잡기 위한 예시 사진(Unsplash)이고, 찹쌀 제품이 아니에요. 이름도 예시예요.</p>'}
   </div>
+  <a class="foot__mark" href="#" aria-label="CHOPSSAL, 맨 위로">CHOPSSAL</a>
 </footer>`);
 
+const mainEl = document.querySelector('main');
+if (!mainEl.id) mainEl.id = 'main';
+mainEl.tabIndex = -1;   // 건너뛰기 링크로 왔을 때 초점을 받게
+
 const here = location.pathname.split('/').pop() || 'index.html';
-document.querySelectorAll('.menu__links a').forEach(a => {
+document.querySelectorAll('.drawer a, .top__my a').forEach(a => {
   if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page');
 });
+
+/* 메뉴 버튼: 누르면 상단 아래로 제품, 이야기가 펼쳐져요. 바깥을 누르거나 Esc 를 누르면 닫혀요 */
+const menuBtn = document.getElementById('menu-btn'), menu = document.getElementById('menu');
+function setMenu(open) {
+  menu.hidden = !open;
+  menuBtn.setAttribute('aria-expanded', open);
+  menuBtn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+  menuBtn.innerHTML = open ? ICON.close : ICON.menu;
+}
+menuBtn.addEventListener('click', () => setMenu(menu.hidden));
+menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+// 버튼 그림은 누를 때 바뀌어서, 눌린 곳이 화면에서 사라진 경우(isConnected 가 false)는 바깥으로 치지 않아요
+document.addEventListener('click', e => { if (!menu.hidden && e.target.isConnected && !e.target.closest('.top')) setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
 updateCartCount();

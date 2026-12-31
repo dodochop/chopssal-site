@@ -35,7 +35,7 @@ if (typeof LOCAL_PREVIEW !== 'undefined') {
 }
 
 /* 돌려 보기: 제품에 frames: ['앞.jpg', '옆.jpg', ...] 를 넣으면 흰 배경 사진을 오려 낸 것처럼 띄우고,
-   눌렀을 때 그 사진들을 차례로 넘겨 돌아가는 것처럼 보여 줘요. 장수가 많을수록 부드러워요(24장 안팎 권장). */
+   제품 상세에서 그 사진들을 차례로 넘겨 돌아가는 것처럼 보여 줘요. 장수가 많을수록 부드러워요(24장 안팎 권장). */
 
 /* 사진 주소. w, h 는 잘라 낼 크기(픽셀) */
 function photoUrl(p, w, h) {
@@ -56,10 +56,14 @@ const priceText = p => !SHOP_OPEN ? '준비 중' : p.soldout ? '곧 만나요' :
 const findProduct = id => PRODUCTS.find(p => p.id === id);
 const catName = id => CATEGORIES.find(c => c.id === id).name;
 
-function productCard(p, i = 0) {
-  return `<a class="card" href="product.html?id=${p.id}">
-    <span class="card__img">${productImage(p, 640, 800, { alt: '', lazy: i >= 4 })}${p.tag && SHOP_OPEN ? `<span class="tag card__tag">${p.tag}</span>` : ''}</span>
-    <span class="card__name">${p.name}</span>
-    <span class="card__price">${priceText(p)}</span>
+/* 색 블록 하나. 색은 세 가지를 차례로 돌려 써요. 오려 낸 사진은 색이 물들지 않게 밝은 색만 */
+function productBlock(p, i = 0, { w = 720, h = 900, lazy = i >= 4 } = {}) {
+  const colors = p.frames ? ['--butter', '--lavender-tint', '--cream'] : ['--lavender-tint', '--butter', '--lavender'];
+  return `<a class="block ${p.frames ? 'block--cut' : ''}" style="--bg: var(${colors[i % 3]})" href="product.html?id=${p.id}">
+    <span class="block__img">${productImage(p, w, h, { alt: '', lazy })}</span>
+    <span class="block__text">
+      <span class="block__name">${p.name}</span>
+      <span class="block__price">${priceText(p)}</span>
+    </span>
   </a>`;
 }

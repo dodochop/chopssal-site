@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>제품 · CHOPSSAL</title>
+<meta name="description" content="찹쌀이와 매일 쓰고 싶어서 만든 강아지 용품, 찹쌀 CHOPSSAL.">
+<meta name="theme-color" content="#FEFAF3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="찹쌀 CHOPSSAL">
+<meta property="og:title" content="제품 · CHOPSSAL">
+<meta property="og:description" content="찹쌀이와 매일 쓰고 싶어서 만든 강아지 용품, 찹쌀 CHOPSSAL.">
+<meta property="og:image" content="https://chopssal.com/assets/chopssal-01.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
@@ -41,10 +48,22 @@
   } else {
     document.title = `${p.name} · CHOPSSAL`;
     const no = PRODUCTS.indexOf(p);
+    const turns = p.frames && p.frames.length > 1;   // 돌려 볼 사진이 있는지
 
     main.innerHTML = `
       <div class="wrap pd">
-        <div class="pd__img"><img ${p.frames ? 'class="cut" ' : ''}src="${photoUrl(p, 900, 1140)}" alt="${p.name} 예시 사진" width="900" height="1140"></div>
+        <div class="pd__media">
+          ${turns
+            ? `<div class="pd__img turn" id="turn" role="img" aria-label="${p.name} 예시 사진. 여러 각도로 돌려 볼 수 있어요">
+                 ${p.frames.map((src, n) => `<img class="cut frame" src="${src}" alt="" ${n ? '' : 'data-on'}>`).join('')}
+               </div>
+               <p class="turn__ctl">
+                 <button type="button" data-turn="-1">왼쪽으로 돌리기</button>
+                 <span>사진을 좌우로 끌어도 돼요</span>
+                 <button type="button" data-turn="1">오른쪽으로 돌리기</button>
+               </p>`
+            : `<div class="pd__img"><img ${p.frames ? 'class="cut" ' : ''}src="${photoUrl(p, 900, 1140)}" alt="${p.name} 예시 사진" width="900" height="1140"></div>`}
+        </div>
 
         <div class="pd__info">
           <p class="pd__no"><a href="shop.html?cat=${p.cat}">${catName(p.cat)}</a>${SHOP_OPEN ? ` · ${two(no + 1)} / ${two(PRODUCTS.length)}` : ''}</p>
@@ -83,6 +102,24 @@
         ${PRODUCTS.map(q => `<a href="product.html?id=${q.id}" ${q.id === p.id ? 'aria-current="page"' : ''} aria-label="${q.name}">
           <img ${q.frames ? 'class="cut" ' : ''}src="${photoUrl(q, 200, 254)}" alt="" width="200" height="254" loading="lazy" decoding="async"></a>`).join('')}
       </nav>`;
+
+    /* 돌려 보기: 처음에 한 바퀴 돌고, 그 뒤에는 좌우로 끌거나 버튼으로 돌려요 */
+    const turn = document.getElementById('turn');
+    if (turn) {
+      const frames = [...turn.querySelectorAll('.frame')];
+      let at = 0, timer = 0, drag = null;
+      const show = n => { at = ((n % frames.length) + frames.length) % frames.length; frames.forEach((f, k) => f.toggleAttribute('data-on', k === at)); };
+      const stop = () => { clearInterval(timer); timer = 0; };
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let step = 0;
+        timer = setInterval(() => { show(++step); if (step >= frames.length) stop(); }, Math.max(60, Math.min(700, 2000 / frames.length)));
+      }
+      turn.addEventListener('pointerdown', e => { stop(); drag = { x: e.clientX, from: at }; turn.setPointerCapture(e.pointerId); });
+      // 사진 너비만큼 끌면 한 바퀴
+      turn.addEventListener('pointermove', e => { if (drag) show(drag.from + Math.round((e.clientX - drag.x) / (turn.offsetWidth / frames.length))); });
+      ['pointerup', 'pointercancel'].forEach(ev => turn.addEventListener(ev, () => drag = null));
+      main.addEventListener('click', e => { const b = e.target.closest('[data-turn]'); if (b) { stop(); show(at + Number(b.dataset.turn)); } });
+    }
 
     let qty = 1;
     const out = document.getElementById('qty'), said = document.getElementById('said');

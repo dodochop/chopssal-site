@@ -9,38 +9,22 @@
 const SHOP_OPEN = false;
 
 const CATEGORIES = [
-  { id: 'bag', name: '이동가방' },
-  { id: 'home', name: '방석·하우스' },
-  { id: 'bowl', name: '식기' },
-  { id: 'walk', name: '산책' },
-  { id: 'wear', name: '의류' },
+  {"id":"bag","name":"이동가방"},
+  {"id":"home","name":"방석·하우스"},
+  {"id":"bowl","name":"식기"},
+  {"id":"walk","name":"산책"},
+  {"id":"wear","name":"의류"},
 ];
 
 const PRODUCTS = [
-  { id: 'front-bag', cat: 'bag', name: '나란히 이동가방', price: 128000, tag: '첫 제품',
-    photo: 'photo-1542617711-b5f5abf63090',
-    desc: '앞으로 메기도 하고 크로스로 메기도 하는 가방이에요.' },
-  { id: 'backpack', cat: 'bag', name: '나란히 백팩', price: 139000,
-    photo: 'photo-1661322506572-83e26fdfbcef',
-    desc: '두 손이 자유로워야 하는 날에 메는 가방이에요.' },
-  { id: 'sling-bag', cat: 'bag', name: '나란히 슬링백', price: 118000,
-    photo: 'photo-1661322563051-15248c0568a1',
-    desc: '가까운 곳에 잠깐 나갈 때 한쪽 어깨에 메요.' },
-  { id: 'cushion', cat: 'home', name: '포근 방석', price: 58000,
-    photo: 'photo-1535126320463-c5c1b26b3e66',
-    desc: '가방 안에 깔아도 되고, 카페 의자에 올려도 되는 방석이에요.' },
-  { id: 'house', cat: 'home', name: '포근 하우스', price: 78000,
-    photo: 'photo-1581888227599-779811939961',
-    desc: '몸을 말고 쉬기 좋은 둥근 하우스예요.' },
-  { id: 'bowl', cat: 'bowl', name: '말랑 식기', price: 32000,
-    photo: 'photo-1714068691210-073dc52c6c1d',
-    desc: '집에서 쓰다가 그대로 들고 나가는 식기예요.' },
-  { id: 'leash', cat: 'walk', name: '매일 리드줄', price: 29000,
-    photo: 'photo-1708062270853-ee7c66b69f07',
-    desc: '손에 감기는 느낌이 부드러운 리드줄이에요.' },
-  { id: 'knit', cat: 'wear', name: '포근 니트', price: 39000, tag: '준비 중', soldout: true,
-    photo: 'photo-1591946600248-29d495003cac',
-    desc: '입히고 벗기기 쉬운 니트예요.' },
+  {"id":"front-bag","cat":"bag","name":"나란히 이동가방","price":128000,"tag":"첫 제품","photo":"photo-1542617711-b5f5abf63090","desc":"앞으로 메기도 하고 크로스로 메기도 하는 가방이에요."},
+  {"id":"backpack","cat":"bag","name":"나란히 백팩","price":139000,"photo":"photo-1661322506572-83e26fdfbcef","desc":"두 손이 자유로워야 하는 날에 메는 가방이에요."},
+  {"id":"sling-bag","cat":"bag","name":"나란히 슬링백","price":118000,"photo":"photo-1661322563051-15248c0568a1","desc":"가까운 곳에 잠깐 나갈 때 한쪽 어깨에 메요."},
+  {"id":"cushion","cat":"home","name":"포근 방석","price":58000,"photo":"photo-1535126320463-c5c1b26b3e66","desc":"가방 안에 깔아도 되고, 카페 의자에 올려도 되는 방석이에요."},
+  {"id":"house","cat":"home","name":"포근 하우스","price":78000,"photo":"photo-1581888227599-779811939961","desc":"몸을 말고 쉬기 좋은 둥근 하우스예요."},
+  {"id":"bowl","cat":"bowl","name":"말랑 식기","price":32000,"photo":"photo-1714068691210-073dc52c6c1d","desc":"집에서 쓰다가 그대로 들고 나가는 식기예요."},
+  {"id":"leash","cat":"walk","name":"매일 리드줄","price":29000,"photo":"photo-1708062270853-ee7c66b69f07","desc":"손에 감기는 느낌이 부드러운 리드줄이에요."},
+  {"id":"knit","cat":"wear","name":"포근 니트","price":39000,"tag":"준비 중","photo":"photo-1591946600248-29d495003cac","desc":"입히고 벗기기 쉬운 니트예요.","soldout":true},
 ];
 
 /* 확인용 가방이 있으면(이 컴퓨터에서만) 예시 가방 자리에 대신 넣어요 */
@@ -63,8 +47,8 @@ function productImage(p, w = 800, h = 800, { alt = `${p.name} 예시 사진`, la
 }
 
 /* 판매를 열기 전에 보여 주는 안내와 소식 받는 곳 */
-const INSTAGRAM = 'https://www.instagram.com/hello.chopssal';
-const EXAMPLE_NOTE = '지금 보이는 사진은 예시 사진이에요. 찹쌀 제품은 아직 준비하고 있어요.';
+const INSTAGRAM = "https://www.instagram.com/hello.chopssal";
+const EXAMPLE_NOTE = "지금 보이는 사진은 예시 사진이에요. 찹쌀 제품은 아직 준비하고 있어요.";
 const followButton = (label = '인스타그램에서 소식 받기') =>
   `<a class="btn" href="${INSTAGRAM}" target="_blank" rel="noopener">${label}</a>`;
 const won = n => n.toLocaleString('ko-KR') + '원';

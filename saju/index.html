@@ -252,7 +252,7 @@ footer a{color:var(--ink);display:inline-block;padding:12px 6px;margin:-12px -6p
 
   <footer>
     <p>연주는 입춘, 월주는 절기(태양 황경), 일주는 60갑자 일진으로 한국 표준시 기준 계산해요. 절기가 바뀌는 날 태어났다면 시간에 따라 월주가 달라질 수 있어요. 풀이는 재미로 보는 것이고, 건강과 행동 문제는 수의사와 상의해 주세요.</p>
-    <p>만든 곳 <a href="https://chopssal.com/">CHOPSSAL</a></p>
+    <p>© <span id="copy-year">2027</span> CHOPSSAL</p>
   </footer>
 </div>
 
@@ -385,7 +385,8 @@ function relation(a,b){
 }
 function pillars(y,m,d,hourIdx){
   const day=jdn(y,m,d);
-  const hour=hourIdx==null?12:(hourIdx===0?0.5:hourIdx*2);
+  // 시간을 모르면 그날의 끝을 기준으로 본다: 입춘·절기가 든 날에 태어났으면 새 해·새 달로 친다 (만세력의 날짜 기준과 같다)
+  const hour=hourIdx==null?24:(hourIdx===0?0.5:hourIdx*2);
   const lon=sunLongitude(day-0.5+(hour-9)/24);
   const sy=m===1?y-1:(m===2&&lon<315?y-1:y);
   const ys=mod(sy-4,10),yb=mod(sy-4,12);
@@ -491,7 +492,7 @@ function render(){
   else h+='<div class="actions"><button type="button" class="ghost" id="back-btn">← 다시 입력하기</button></div>';
   h+='<div class="card hero">'+dogSVG(me)+
      '<div class="hero-text"><p class="who">'+name+josa(rawName,'은','는')+'<br><em>'+dm.t+'</em></p>'+
-     '<p class="meta">'+b.y+'년 '+b.m+'월 '+b.d+'일생 · '+esc(ageText(b,now))+' · '+zodiac+'띠'+(zodiac==='개'?' (강아지 중의 강아지)':'')+'</p></div>'+
+     '<p class="meta">'+b.y+'년 '+b.m+'월 '+b.d+'일생<br>'+esc(ageText(b,now))+' · '+zodiac+'띠'+(zodiac==='개'?' (강아지 중의 강아지)':'')+(P.year[1]!==mod(b.y-4,12)?' (입춘 전 출생)':'')+'</p></div>'+
      '<div class="pillars">'+unknownCell('시주')+pillarCell('일주 · 나',P.day,true)+pillarCell('월주',P.month)+pillarCell('연주',P.year)+'</div>'+
      '</div>';
 
@@ -809,6 +810,7 @@ function goHome(clear){
 const today=new Date();
 $('go-btn').textContent=luckYearOf(today)+' 내 강아지 운세는?';
 $('lede-year').textContent=luckYearOf(today);
+$('copy-year').textContent=today.getFullYear();
 
 document.addEventListener('input',e=>{if(e.target.closest('#saju-form'))clearNote();});
 $('saju-form').addEventListener('submit',e=>{

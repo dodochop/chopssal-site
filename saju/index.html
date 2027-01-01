@@ -107,7 +107,8 @@ p{margin:0;max-width:33em}
 .luck dt{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.3;color:var(--pop-ink);margin-bottom:2px}
 .luck dd{margin:0}
 .tip{font-size:15px;background:var(--field);border-radius:16px;padding:10px 14px}
-.tip .fill{display:block;font-weight:700;margin-top:2px}
+.tip .fill{display:block;font-weight:600;margin-top:2px}
+.tip .how{display:block;font-size:13px;color:var(--ph);margin-top:4px}
 .tip b{display:block;font-family:var(--display);font-weight:700;font-size:19px;line-height:1.3;color:var(--pop-ink)}
 
 .beans{display:flex;flex-direction:column;gap:10px}
@@ -505,7 +506,7 @@ function render(){
        (counts[i]?Array(counts[i]).fill('<svg class="dot b'+i+'" viewBox="0 0 100 100" aria-hidden="true"><use href="#paw"/></svg>').join(''):'<svg class="dot none" viewBox="0 0 100 100" aria-hidden="true"><use href="#paw"/></svg>')+
        '</span><span class="n">'+counts[i]+'</span></div>').join('')+
      '</div><p>'+ELEMENTS[top].strong+'</p>'+
-     weakest.map(i=>'<p class="tip"><b>부족한 기운: '+ELEMENTS[i].k+'</b>아래 활동으로 '+ELEMENTS[i].k+' 기운을 보완할 수 있어요!<span class="fill">'+ELEMENTS[i].fill+'</span></p>').join('')+
+     weakest.map(i=>'<p class="tip"><b>부족한 기운: '+ELEMENTS[i].k+'</b><span class="fill">'+ELEMENTS[i].fill+'</span><small class="how">*'+ELEMENTS[i].k+' 기운 보완 방법!</small></p>').join('')+
      '</section>';
 
   h+='<section class="card"><span class="tag t3">'+luckName+' 운세</span><h3>'+luck.t+'</h3><dl class="luck">'+

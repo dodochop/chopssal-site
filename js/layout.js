@@ -51,7 +51,7 @@ ${SYMBOL_SPRITE}
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="top">
   <button class="icon" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="메뉴 열기">${ICON.menu}</button>
-  <a class="wordmark" href="index.html" aria-label="CHOPSSAL 홈">CHOPSSAL</a>
+  <a class="wordmark" href="home.html" aria-label="CHOPSSAL 홈">CHOPSSAL</a>
   <nav class="top__my" aria-label="내 메뉴">
     <a class="icon" href="account.html" aria-label="로그인">${ICON.user}</a>
     <a class="icon" href="cart.html" aria-label="장바구니">${ICON.bag}${SHOP_OPEN ? '<i data-cart-count>00</i>' : ''}</a>
@@ -59,7 +59,7 @@ ${SYMBOL_SPRITE}
   <nav class="drawer" id="menu" aria-label="주요 메뉴" hidden>
     <div class="wrap">
       <a href="shop.html">제품</a>
-      <a href="index.html#story">이야기</a>
+      <a href="home.html#story">이야기</a>
     </div>
   </nav>
 </header>`);
@@ -82,7 +82,7 @@ const mainEl = document.querySelector('main');
 if (!mainEl.id) mainEl.id = 'main';
 mainEl.tabIndex = -1;   // 건너뛰기 링크로 왔을 때 초점을 받게
 
-const here = location.pathname.split('/').pop() || 'index.html';
+const here = location.pathname.split('/').pop() || 'home.html';
 document.querySelectorAll('.drawer a, .top__my a').forEach(a => {
   if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page');
 });

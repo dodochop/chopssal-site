@@ -2,3 +2,10 @@
 # 화면 확인용으로만 쓰는 다른 회사 사진. 절대 올리지 않아요
 assets/preview/
 js/preview.local.js
+
+# 비공개 동안 올리지 않는 자사몰 화면. 다시 열 때 이 줄들을 지우고 home.html을 index.html로 되돌려요
+home.html
+shop.html
+product.html
+cart.html
+account.html
